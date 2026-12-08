@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IONIQ 6 SEL — Ultimate Red</title>
+<meta name="theme-color" content="#000000">
+<style>
+:root{
+  --red:#ff2d3f; --green:#2bff9a; --cyan:#6fe7ff;
+  --ink:#f5f5f7; --mute:#86868b; --line:rgba(255,255,255,.08);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#000}
+body{background:#000;color:var(--ink);overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body.loading{overflow:hidden}
+::selection{background:rgba(255,45,63,.35)}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  transition:opacity 1.4s var(--ease), visibility 1.4s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .word{font-size:15px;letter-spacing:.6em;font-weight:500;color:#d2d2d7;padding-left:.6em}
+#loader .track{width:180px;height:1px;background:rgba(255,255,255,.12);overflow:hidden}
+#loader .track i{display:block;height:100%;width:0;background:#fff;transition:width .3s ease}
+#loader .pct{font-size:11px;color:#6e6e73;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;height:52px;
+  background:rgba(0,0,0,.78);
+  border-bottom:1px solid var(--line);opacity:0;transform:translateY(-8px);
+  transition:opacity 1.2s var(--ease) 1.4s, transform 1.2s var(--ease) 1.4s}
+body.ready .nav{opacity:1;transform:none}
+.nav-in{max-width:1080px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{font-weight:600;font-size:17px;letter-spacing:.14em}
+.brand span{color:var(--mute);font-weight:500;letter-spacing:.04em;margin-left:10px;font-size:13px}
+.links{display:flex;gap:28px}
+.links a{color:rgba(245,245,247,.72);font-size:12px;text-decoration:none;transition:color .3s}
+.links a:hover{color:#fff}
+.chip{font-size:11px;font-weight:600;letter-spacing:.06em;padding:6px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#ff3b4c,#c8102e);color:#fff;box-shadow:0 0 24px rgba(255,45,63,.35)}
+@media (max-width:760px){.links{display:none}}
+
+/* story */
+#story{position:relative;height:1500vh}
+.sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 78%,rgba(0,0,0,.6) 100%)}
+.vig-side{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,0) 60%)}
+
+.hero-title{position:absolute;left:50%;top:15vh;transform:translateX(-50%);white-space:nowrap;pointer-events:none;text-align:center;opacity:0}
+.hero-title .eyebrow{margin-bottom:8px}
+.hero-title h1{font-size:min(12vw,150px);font-weight:700;letter-spacing:-.045em;line-height:.95;
+  background:linear-gradient(180deg,#fff 30%,#8a8a90);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-foot{position:absolute;left:50%;bottom:5.5vh;transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap}
+.hero-foot p{font-size:clamp(18px,1.8vw,26px);font-weight:600;letter-spacing:-.02em}
+.hero-foot p span{color:var(--mute)}
+.cue{margin:16px auto 0;width:22px;height:34px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;position:relative}
+.cue::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}80%{opacity:0;transform:translate(-50%,10px)}100%{opacity:0}}
+
+.panel{position:absolute;left:50%;top:10vh;width:min(920px,90vw);text-align:center;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity,transform}
+.panel.side{left:7vw;top:50%;width:min(440px,40vw);text-align:left}
+.panel.low{top:auto;bottom:7vh}
+.eyebrow{font-size:clamp(14px,1.25vw,19px);font-weight:600;color:var(--red);margin-bottom:10px}
+.eyebrow.g{color:var(--green)} .eyebrow.c{color:var(--cyan)}
+.h{font-size:clamp(40px,5.4vw,88px);font-weight:700;letter-spacing:-.038em;line-height:1.02;text-shadow:0 2px 40px rgba(0,0,0,.5)}
+.h.md{font-size:clamp(36px,4.2vw,68px)}
+.sub{margin:18px auto 0;max-width:620px;font-size:clamp(16px,1.35vw,21px);line-height:1.47;color:#a1a1a6;font-weight:500}
+.panel.side .sub{margin-left:0}
+.sub b{color:var(--ink);font-weight:600}
+.grad-g{background:linear-gradient(90deg,#14e07f,#b6ffe0 40%,#14e07f 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 3.2s linear infinite}
+.grad-c{background:linear-gradient(90deg,#4fd8ff,#e9fbff 45%,#4fd8ff 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 3.6s linear infinite}
+.grad-r{background:linear-gradient(90deg,#ff2d3f,#ffb3ba 45%,#ff2d3f 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 3.6s linear infinite}
+.grad-w{background:linear-gradient(180deg,#fff,#9a9aa0);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes sheen{to{background-position:-220% 0}}
+.stats{display:flex;justify-content:center;gap:clamp(28px,5vw,72px);margin-top:26px}
+.panel.side .stats{justify-content:flex-start}
+.stat .v{font-size:clamp(28px,3vw,46px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:.5em;font-weight:600;color:var(--mute);margin-left:4px}
+.stat .l{font-size:13px;color:var(--mute);margin-top:4px;font-weight:500}
+.tab{font-variant-numeric:tabular-nums}
+.bar{margin:24px auto 0;width:min(420px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:10%;border-radius:6px;background:linear-gradient(90deg,#0fd477,#8dffcf);box-shadow:0 0 18px rgba(43,255,154,.7)}
+
+/* statement */
+#statement{position:relative;height:220vh}
+#statement .sticky{display:flex;align-items:center;justify-content:center}
+.statement{max-width:1000px;padding:0 6vw;font-size:clamp(30px,4.2vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.12}
+.statement span{color:#2a2a2d;transition:color .5s var(--ease)}
+.statement span.on{color:var(--ink)}
+.statement span.r.on{color:var(--red)}
+
+/* blocks */
+section.block{position:relative;padding:16vh 0 10vh}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.sec-head{text-align:center;margin-bottom:64px}
+.sec-head .h{font-size:clamp(40px,5vw,80px)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.tile{grid-column:span 3;position:relative;border-radius:30px;overflow:hidden;background:#0a0a0b;border:1px solid rgba(255,255,255,.06);min-height:520px}
+.tile.wide{grid-column:span 6;min-height:560px}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.8s var(--ease)}
+.tile.in img{transform:scale(1)}
+.tile .cap{position:absolute;left:0;right:0;top:0;padding:34px 36px 80px;background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0))}
+.tile .eyebrow{font-size:14px;margin-bottom:8px}
+.tile h3{font-size:clamp(24px,2.3vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tile p{color:#a1a1a6;font-size:16px;line-height:1.5;margin-top:10px;max-width:440px;font-weight:500}
+@media (max-width:860px){.tile{grid-column:span 6;min-height:420px}}
+
+.specs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.spec{padding:44px 8px 40px;border-bottom:1px solid var(--line)}
+.spec .v{font-size:clamp(40px,4.4vw,68px);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.spec .v small{font-size:.38em;margin-left:6px;color:var(--mute);font-weight:600;letter-spacing:-.01em}
+.spec .l{color:var(--mute);font-size:15px;margin-top:12px;font-weight:500}
+@media (max-width:860px){.specs{grid-template-columns:repeat(2,1fr)}}
+
+.build{margin-top:90px;border-radius:30px;padding:48px;background:linear-gradient(135deg,#140305,#0a0a0b 55%);border:1px solid rgba(255,45,63,.18);
+  display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.build .h{font-size:clamp(34px,3.6vw,56px)}
+.build dl{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;font-size:15px}
+.build dt{color:var(--mute);font-weight:500}
+.build dd{font-weight:600}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;
+  background:radial-gradient(circle at 35% 30%,#ff8a92,#d0122a 45%,#5c0510);box-shadow:0 0 12px rgba(255,45,63,.6)}
+@media (max-width:860px){.build{grid-template-columns:1fr;padding:32px}}
+
+.rv{opacity:0;transform:translateY(48px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+
+.outro{position:relative;padding:22vh 0 12vh;text-align:center;overflow:hidden}
+.outro .big{font-size:min(17vw,250px);font-weight:700;letter-spacing:-.05em;line-height:.9;
+  background:linear-gradient(180deg,#fff 10%,#ff2d3f 60%,#3a0309 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.outro p{margin-top:28px;color:var(--mute);font-size:clamp(18px,1.6vw,24px);font-weight:500}
+footer{border-top:1px solid var(--line);padding:28px 24px 40px;color:#6e6e73;font-size:12px;line-height:1.7;text-align:center}
+footer a{color:#86868b}
+
+@media (max-width:759px){
+  .panel.side{left:50%;top:10vh;width:90vw;text-align:center}
+  .panel.side .stats{display:none}
+  .panel.side .sub{margin-left:auto}
+}
+@media (prefers-reduced-motion: reduce){.grad-g,.grad-c,.grad-r{animation:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="loading">
+
+<div id="loader">
+  <div class="word">IONIQ 6</div>
+  <div class="track"><i id="loadBar"></i></div>
+  <div class="pct" id="loadPct">0%</div>
+</div>
+
+<nav class="nav"><div class="nav-in">
+  <div class="brand">IONIQ 6<span>SEL</span></div>
+  <div class="links">
+    <a href="#" data-jump="0.16">Design</a>
+    <a href="#" data-jump="0.32">Battery</a>
+    <a href="#" data-jump="0.68">Performance</a>
+    <a href="#" data-jump="0.80">Wheels</a>
+    <a href="#" data-jump="0.92">Pixels</a>
+    <a href="#specs">Specs</a>
+  </div>
+  <div class="chip">ULTIMATE RED</div>
+</div></nav>
+
+<section id="story">
+  <div class="sticky">
+    <canvas id="gl"></canvas>
+    <div class="vig"></div>
+    <div class="vig-side" id="vigSide"></div>
+
+    <div class="hero-title" id="heroTitle">
+      <div class="eyebrow">Hyundai IONIQ 6 SEL</div>
+      <h1>IONIQ 6</h1>
+    </div>
+    <div class="hero-foot" id="heroFoot">
+      <p>Ultimate Red. <span>Pure electric.</span></p>
+      <div class="cue"></div>
+    </div>
+
+    <div class="panel" data-a="0.095" data-b="0.225">
+      <div class="eyebrow">Design</div>
+      <div class="h">Shaped by the wind.</div>
+      <div class="sub">One unbroken arc from nose to tail. The streamliner silhouette lets air slip over the body almost untouched.</div>
+      <div class="stats">
+        <div class="stat"><div class="v grad-w">0.21<small>Cd</small></div><div class="l">Drag coefficient</div></div>
+        <div class="stat"><div class="v grad-w">191.1<small>in</small></div><div class="l">Of uninterrupted line</div></div>
+      </div>
+    </div>
+
+    <div class="panel" data-a="0.255" data-b="0.39">
+      <div class="eyebrow g">Battery</div>
+      <div class="h"><span class="grad-g tab" data-k="kwh">77.4</span> <span class="grad-g">kWh</span></div>
+      <div class="sub">A long‑range lithium‑ion pack laid flat beneath the floor. Low, wide and centered, so the energy also <b>anchors the car to the road.</b></div>
+    </div>
+
+    <div class="panel" data-a="0.405" data-b="0.505">
+      <div class="eyebrow g">Range</div>
+      <div class="h">Up to <span class="grad-w tab" data-k="mi">305</span> miles.</div>
+      <div class="sub">On a single charge. Energy flows from the pack straight to the rear motor, with almost nothing lost along the way.</div>
+    </div>
+
+    <div class="panel" data-a="0.52" data-b="0.62">
+      <div class="eyebrow g">800‑volt charging</div>
+      <div class="h">10 to 80%<br>in 18 minutes.</div>
+      <div class="stats">
+        <div class="stat"><div class="v grad-g tab"><span data-k="pct">10</span><small>%</small></div><div class="l">State of charge</div></div>
+        <div class="stat"><div class="v tab" data-k="clock">00:00</div><div class="l">Elapsed</div></div>
+        <div class="stat"><div class="v">350<small>kW</small></div><div class="l">Charger‑ready</div></div>
+      </div>
+      <div class="bar"><i id="chargeBar"></i></div>
+    </div>
+
+    <div class="panel" data-a="0.635" data-b="0.74">
+      <div class="eyebrow c">Performance</div>
+      <div class="h"><span class="grad-c tab" data-k="hp">225</span> hp. Instantly.</div>
+      <div class="sub">A permanent‑magnet motor drives the rear wheels, with all of its torque there <b>the moment you ask.</b></div>
+      <div class="stats">
+        <div class="stat"><div class="v tab"><span data-k="tq">258</span><small>lb‑ft</small></div><div class="l">Torque</div></div>
+        <div class="stat"><div class="v">RWD</div><div class="l">Rear‑wheel drive</div></div>
+        <div class="stat"><div class="v">E‑GMP</div><div class="l">Dedicated EV platform</div></div>
+      </div>
+    </div>
+
+    <div class="panel side" data-a="0.76" data-b="0.86">
+      <div class="eyebrow">Wheels</div>
+      <div class="h md">20 inches of sculpture.</div>
+      <div class="sub">Turbine‑twisted, diamond‑cut alloys that <b>look fast standing still.</b></div>
+      <div class="stats">
+        <div class="stat"><div class="v">20<small>in</small></div><div class="l">Alloy wheels</div></div>
+        <div class="stat"><div class="v">116.1<small>in</small></div><div class="l">Wheelbase</div></div>
+      </div>
+    </div>
+
+    <div class="panel" data-a="0.875" data-b="0.97">
+      <div class="eyebrow">Parametric Pixels</div>
+      <div class="h">Lit, one pixel at a time.</div>
+      <div class="sub">A full‑width lamp built from square pixels, a signature shared across every IONIQ, with <b>over 700 of them</b> across the car.</div>
+    </div>
+
+    <div class="panel low" data-a="0.975" data-b="1.3">
+      <div class="h">Every curve. <span class="grad-r">Electric.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="statement">
+  <div class="sticky">
+    <p class="statement" id="statementText">It doesn't look like anything else on the road. It wasn't drawn to. A single line, a ducktail, a wing, and a color that turns heads <span class="r">at every light.</span></p>
+  </div>
+</section>
+
+<section class="block" id="details">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="eyebrow">Details</div>
+      <div class="h">Closer. Closer still.</div>
+    </div>
+    <div class="tiles">
+      <div class="tile wide rv"><img id="shot0" alt="IONIQ 6 side profile in Ultimate Red">
+        <div class="cap"><div class="eyebrow">Silhouette</div><h3>A streamliner, reimagined.</h3><p>A long wheelbase, short overhangs and a roofline that never breaks.</p></div></div>
+      <div class="tile rv"><img id="shot1" alt="IONIQ 6 elliptical rear wing">
+        <div class="cap"><div class="eyebrow">Aero</div><h3>The elliptical wing.</h3><p>Inspired by aircraft wings. It cleans up the air leaving the roof and carries the pixel stop lamp.</p></div></div>
+      <div class="tile rv d1"><img id="shot2" alt="IONIQ 6 20-inch alloy wheel">
+        <div class="cap"><div class="eyebrow">Wheels</div><h3>Twisted, diamond‑cut alloys.</h3><p>Machined faces catch the light against dark pockets.</p></div></div>
+      <div class="tile rv"><img id="shot3" alt="IONIQ 6 front with pixel headlamps">
+        <div class="cap"><div class="eyebrow">Lighting</div><h3>Pixel headlamps.</h3><p>Slim, low and unmistakably IONIQ, framed by a clamshell hood.</p></div></div>
+      <div class="tile rv d1"><img id="shot4" alt="IONIQ 6 interior">
+        <div class="cap"><div class="eyebrow">Interior</div><h3>A cabin like a lounge.</h3><p>A flat floor, a floating center console and twin 12.3‑inch screens under one pane of glass.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="specs">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="eyebrow">Specifications</div>
+      <div class="h">The numbers.</div>
+    </div>
+    <div class="specs">
+      <div class="spec rv"><div class="v"><span data-count="77.4" data-dec="1">0</span><small>kWh</small></div><div class="l">Battery capacity</div></div>
+      <div class="spec rv d1"><div class="v"><span data-count="305">0</span><small>mi</small></div><div class="l">Estimated range</div></div>
+      <div class="spec rv d2"><div class="v"><span data-count="225">0</span><small>hp</small></div><div class="l">Rear motor output</div></div>
+      <div class="spec rv d3"><div class="v"><span data-count="258">0</span><small>lb‑ft</small></div><div class="l">Torque</div></div>
+      <div class="spec rv"><div class="v"><span data-count="18">0</span><small>min</small></div><div class="l">10–80% DC fast charge</div></div>
+      <div class="spec rv d1"><div class="v"><span data-count="800">0</span><small>V</small></div><div class="l">Electrical architecture</div></div>
+      <div class="spec rv d2"><div class="v">0.<span data-count="21" data-pad="2">0</span><small>Cd</small></div><div class="l">Drag coefficient</div></div>
+      <div class="spec rv d3"><div class="v"><span data-count="20">0</span><small>in</small></div><div class="l">Alloy wheels</div></div>
+      <div class="spec rv"><div class="v"><span data-count="191.1" data-dec="1">0</span><small>in</small></div><div class="l">Length</div></div>
+      <div class="spec rv d1"><div class="v"><span data-count="116.1" data-dec="1">0</span><small>in</small></div><div class="l">Wheelbase</div></div>
+      <div class="spec rv d2"><div class="v"><span data-count="74">0</span><small>in</small></div><div class="l">Width</div></div>
+      <div class="spec rv d3"><div class="v"><span data-count="58.9" data-dec="1">0</span><small>in</small></div><div class="l">Height</div></div>
+    </div>
+
+    <div class="build rv">
+      <div>
+        <div class="eyebrow">Configuration</div>
+        <div class="h">IONIQ 6 SEL.<br><span style="color:var(--mute)">Long Range RWD.</span></div>
+      </div>
+      <dl>
+        <dt>Model</dt><dd>2023 Hyundai IONIQ 6</dd>
+        <dt>Trim</dt><dd>SEL</dd>
+        <dt>Powertrain</dt><dd>Long Range · Rear‑wheel drive</dd>
+        <dt>Color</dt><dd><span class="swatch"></span>Ultimate Red Metallic</dd>
+        <dt>Wheels</dt><dd>20‑inch alloy</dd>
+        <dt>Battery</dt><dd>77.4 kWh lithium‑ion</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="outro">
+  <div class="big rv">IONIQ 6</div>
+  <p class="rv d1">Ultimate Red Metallic. 2023.</p>
+</section>
+
+<footer>
+  Figures are manufacturer estimates for the 2023 IONIQ 6 SEL Long Range RWD. Not affiliated with Hyundai Motor Company.<br>
+  3D model: <a href="https://sketchfab.com/3d-models/hyundai-ioniq-6-2025-7b8a7d045b174ba9981c03cf8b6207c0" target="_blank" rel="noopener">“Hyundai Ioniq 6 (2025)” by geyges</a> on Sketchfab.
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = t => t * t * t * (t * (t * 6 - 15) + 10);
+const outQuart = t => 1 - Math.pow(1 - t, 4);
+const ramp = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+function K(p, keys) {
+  if (p <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1] = keys[i];
+    if (p <= t1) { const [t0, v0] = keys[i - 1]; return v0 + (v1 - v0) * smooth((p - t0) / (t1 - t0 || 1)); }
+  }
+  return keys[keys.length - 1][1];
+}
+
+/* ---------------- renderer ---------------- */
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio, 1.75);
+renderer.setPixelRatio(DPR);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 200);
+
+/* studio environment: strip softboxes on black */
+function makeEnv() {
+  const s = new THREE.Scene();
+  const add = (w, h, x, y, z, inten, color = 0xffffff) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(inten), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0.6, 0); s.add(m);
+  };
+  add(3.2, 11, 0, 7.5, 0, 2.6);
+  add(0.5, 12, 0, 6.5, 2.6, 2.0);
+  add(0.5, 12, 0, 6.5, -2.6, 2.0);
+  add(14, 0.55, 8, 1.9, 0, 3.2);
+  add(14, 0.55, -8, 1.9, 0, 3.2);
+  add(14, 0.25, 8, 0.6, 0, 1.2);
+  add(14, 0.25, -8, 0.6, 0, 1.2);
+  add(4, 0.35, 0, 1.6, 10, 2.4, 0xfff1ea);
+  add(4, 0.35, 0, 1.6, -10, 2.4, 0xfff1ea);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(s, 0.03).texture;
+  pm.dispose();
+  return tex;
+}
+scene.environment = makeEnv();
+scene.environmentIntensity = 0;
+
+/* floor */
+function radialTex(stops, size = 512) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const reflector = new Reflector(new THREE.CircleGeometry(40, 64), {
+  textureWidth: Math.round(innerWidth * DPR * 0.5), textureHeight: Math.round(innerHeight * DPR * 0.5),
+  color: 0x6a6a6a, clipBias: 0.003
+});
+reflector.rotation.x = -Math.PI / 2;
+/* render the mirror in its own pass (not nested inside the composer's scene render) */
+const reflUpdate = reflector.onBeforeRender.bind(reflector);
+reflector.onBeforeRender = () => {};
+const updateMirror = () => { scene.updateMatrixWorld(); camera.updateMatrixWorld(); renderer.setRenderTarget(null); reflUpdate(renderer, scene, camera); };
+scene.add(reflector);
+const floorDim = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshBasicMaterial({
+  map: radialTex([[0, 'rgba(0,0,0,0.5)'], [0.1, 'rgba(0,0,0,0.72)'], [0.3, 'rgba(0,0,0,0.97)'], [1, 'rgba(0,0,0,1)']]),
+  transparent: true, depthWrite: false }));
+floorDim.rotation.x = -Math.PI / 2; floorDim.position.y = 0.002; scene.add(floorDim);
+const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshBasicMaterial({
+  map: radialTex([[0, 'rgba(255,255,255,0.10)'], [0.5, 'rgba(255,255,255,0.035)'], [1, 'rgba(255,255,255,0)']]),
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = 0.003; scene.add(floorGlow);
+
+/* post */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+/* scrub NaN/Inf pixels before bloom: one bad pixel otherwise blurs into a black block */
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      if (any(isnan(c)) || any(isinf(c))) c = vec4(0.,0.,0.,1.);
+      gl_FragColor = vec4(clamp(c.rgb, 0., 50.), clamp(c.a, 0., 1.)); }`
+}));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.55, 0.92);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  reflector.getRenderTarget().setSize(Math.round(w * DPR * 0.5), Math.round(h * DPR * 0.5));
+  measure();
+}
+
+/* ---------------- shaders ---------------- */
+const U = { uT: { value: 0 } };
+const ghostMat = new THREE.ShaderMaterial({
+  uniforms: { uO: { value: 0 }, uC: { value: new THREE.Color(0.85, 0.92, 1.0) } },
+  vertexShader: `varying vec3 vN; varying vec3 vV;
+    void main(){ vec4 wp = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = cameraPosition - wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform float uO; uniform vec3 uC; varying vec3 vN; varying vec3 vV;
+    void main(){ float f = pow(clamp(1.0-abs(dot(normalize(vN+vec3(1e-6)),normalize(vV))),0.,1.), 3.2); gl_FragColor = vec4(uC*(f*0.55+0.004), 1.0)*uO; }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+});
+
+const batteryMat = new THREE.ShaderMaterial({
+  uniforms: { uT: U.uT, uO: { value: 0 }, uLevel: { value: 1 }, uMin: { value: 0 }, uLen: { value: 1 }, uF: { value: 1 } },
+  vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV;
+    void main(){ vP = position; vec4 wp = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = cameraPosition-wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform float uT,uO,uLevel,uMin,uLen,uF; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+    void main(){
+      float u = clamp((vP.z*uF - uMin)/uLen, 0., 1.);
+      float w = vP.x;
+      float cellA = smoothstep(0.90,0.97,fract(u*12.0));
+      float cellB = smoothstep(0.86,0.97,fract(w*2.2+0.5));
+      float flow = pow(0.5+0.5*sin(u*26.0 - uT*3.2), 4.0);
+      float filled = step(u, uLevel);
+      vec3 g = vec3(0.12,1.0,0.56);
+      vec3 col = mix(vec3(0.0,0.05,0.025), g*(0.28+0.95*flow), filled);
+      col *= 1.0 - max(cellA,cellB)*0.75;
+      float f = pow(clamp(1.0-abs(dot(normalize(vN+vec3(1e-6)),normalize(vV))),0.,1.), 2.0);
+      col += g*f*0.7;
+      float edge = smoothstep(uLevel-0.015, uLevel, u)*(1.-smoothstep(uLevel, uLevel+0.01, u));
+      col += vec3(0.7,1.0,0.85)*edge*1.4;
+      gl_FragColor = vec4(col, uO);
+    }`,
+  transparent: true, depthWrite: false
+});
+
+const motorMat = new THREE.ShaderMaterial({
+  uniforms: { uT: U.uT, uO: { value: 0 } },
+  vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV;
+    void main(){ vP = position; vec4 wp = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = cameraPosition-wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform float uT,uO; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+    void main(){
+      float a = atan(vP.z, vP.x);
+      float s = pow(0.5+0.5*sin(a*10.0 + uT*9.0), 6.0);
+      float f = pow(clamp(1.0-abs(dot(normalize(vN+vec3(1e-6)),normalize(vV))),0.,1.), 1.8);
+      vec3 c = vec3(0.35,0.88,1.0);
+      vec3 col = c*(0.25 + s*1.6 + f*2.2);
+      gl_FragColor = vec4(col, uO);
+    }`,
+  transparent: true, depthWrite: false
+});
+
+function makeFlowMat(freq, speed, a, b) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uT: U.uT, uO: { value: 0 }, uFreq: { value: freq }, uSpeed: { value: speed }, uA: { value: a }, uB: { value: b } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform float uT,uO,uFreq,uSpeed; uniform vec3 uA,uB; varying vec2 vUv;
+      void main(){ float d = smoothstep(0.55,1.0,fract(vUv.x*uFreq - uT*uSpeed));
+        float ends = smoothstep(0.0,0.06,vUv.x)*(1.0-smoothstep(0.94,1.0,vUv.x));
+        vec3 c = mix(uA,uB,vUv.x)*(0.25+d*2.6);
+        gl_FragColor = vec4(c, (0.25+d)*uO*ends); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+}
+const flowMat = makeFlowMat(14, 1.6, new THREE.Color(0.2, 1, 0.6), new THREE.Color(0.4, 0.9, 1));
+const airMat = makeFlowMat(3.0, 0.55, new THREE.Color(1, 1, 1), new THREE.Color(0.75, 0.85, 1));
+
+/* pixel lamp shader injection */
+const lightU = { uReveal: { value: 0 }, uT: U.uT, uWave: { value: 0 } };
+function pixelLamp(color, base) {
+  const m = new THREE.MeshStandardMaterial({ color: base, emissive: color, emissiveIntensity: 0, roughness: 0.25, metalness: 0 });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, lightU);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uReveal; uniform float uT; uniform float uWave;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec2 pg = fract(vec2(vWP.x, vWP.y)*62.0);
+        float px = step(0.18,pg.x)*step(0.18,pg.y);
+        float r = 1.0 - smoothstep(uReveal-0.08, uReveal, abs(vWP.x));
+        float wave = 1.0 - uWave*0.35*(0.5+0.5*sin(uT*4.0 - abs(vWP.x)*9.0));
+        totalEmissiveRadiance *= r*(0.35+0.65*px)*wave;`);
+  };
+  return m;
+}
+const tailMat = pixelLamp(new THREE.Color(1.0, 0.06, 0.1), new THREE.Color(0.12, 0.0, 0.01));
+const headMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: new THREE.Color(0.85, 0.93, 1.0), emissiveIntensity: 0, roughness: 0.2 });
+
+/* ---------------- model ---------------- */
+let car, F = 1, wheels = [], frontA = 1.47, rearA = -1.47, wheelR = 0.36;
+const bodyMats = new Set(), wheelMats = new Set();
+const ghostMeshes = [], ghostKids = []; let ghostVis = true;
+const v3 = new THREE.Vector3();
+const toW = (a, y, s) => new THREE.Vector3(s, y, a * F);
+
+const paint = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#9e0c19'), metalness: 0.62, roughness: 0.3,
+  clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1.15
+});
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const TOTAL = 11322472;
+loader.load('models/ioniq6.glb', gltf => init(gltf.scene), e => {
+  const p = clamp(e.loaded / (e.total || TOTAL), 0, 1);
+  $('#loadBar').style.width = (p * 100).toFixed(1) + '%';
+  $('#loadPct').textContent = Math.round(p * 100) + '%';
+}, err => { $('#loadPct').textContent = 'Could not load the 3D model'; console.error(err); });
+
+function init(root) {
+  car = root;
+  scene.add(car);
+  car.updateMatrixWorld(true);
+
+  const hl = car.getObjectByName('HeadlightGlass001');
+  if (hl) F = Math.sign(new THREE.Box3().setFromObject(hl).getCenter(v3).z) || 1;
+
+  const wheelGroups = [];
+  car.traverse(o => { if (/UltimateWheel/.test(o.name) && !o.isMesh) wheelGroups.push(o); });
+  wheelGroups.forEach(g => {
+    const box = new THREE.Box3().setFromObject(g);
+    const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    wheelR = Math.max(size.y / 2, 0.3);
+    const pivot = new THREE.Object3D();
+    pivot.position.copy(c);
+    car.add(pivot); pivot.updateMatrixWorld(true);
+    pivot.attach(g);
+    pivot.userData.front = c.z * F > 0;
+    wheels.push(pivot);
+    g.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(mm => wheelMats.add(mm)); });
+  });
+  const fw = wheels.filter(w => w.userData.front), rw = wheels.filter(w => !w.userData.front);
+  if (fw.length) frontA = fw[0].position.z * F;
+  if (rw.length) rearA = rw[0].position.z * F;
+
+  const tailNames = /tailgate_light_cover_red|RedTailLightGLass|BrakeLight001$|RearBrakeLightGlass/;
+  const headNames = /^HeadlightDetail00[12]$|^Object03[3-6]$/;
+  const ghostNames = /Bumper|Spoiler|Glass|Headlight|TailLight|tailgate|Windscreen|Window|Mirror|Side|Plastic/i;
+  const isInWheel = o => { let p = o.parent; while (p) { if (wheels.includes(p)) return true; p = p.parent; } return false; };
+  car.traverse(o => {
+    if (!o.isMesh) return;
+    const swap = m => (m.name === 'material-7MDZ4' ? paint : m);
+    o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    if (tailNames.test(o.name)) o.material = tailMat;
+    else if (headNames.test(o.name)) o.material = headMat;
+    const inWheel = isInWheel(o);
+    if (!inWheel) [].concat(o.material).forEach(m => bodyMats.add(m));
+    const isPaint = [].concat(o.material).includes(paint);
+    if (!inWheel && (isPaint || ghostNames.test(o.name))) ghostMeshes.push(o);
+  });
+  wheelMats.forEach(m => bodyMats.delete(m));
+  [...bodyMats, ...wheelMats].forEach(m => { m.userData.o0 = m.opacity; m.userData.t0 = m.transparent; m.userData.dw0 = m.depthWrite; });
+
+  ghostMeshes.forEach(m => {
+    const g = new THREE.Mesh(m.geometry, ghostMat);
+    g.renderOrder = 10; g.frustumCulled = false;
+    m.add(g); ghostKids.push(g);
+  });
+
+  buildInternals();
+  buildAir();
+  resize();
+  makeShots();
+  start();
+}
+
+let battery, motorG, flowMesh;
+function buildInternals() {
+  const len = (frontA - rearA) - 0.75, mid = (frontA + rearA) / 2;
+  battery = new THREE.Mesh(new RoundedBoxGeometry(1.42, 0.12, len, 3, 0.03), batteryMat);
+  battery.position.copy(toW(mid, 0.23, 0));
+  battery.renderOrder = 5;
+  batteryMat.uniforms.uMin.value = -len / 2; batteryMat.uniforms.uLen.value = len; batteryMat.uniforms.uF.value = F;
+  scene.add(battery);
+
+  motorG = new THREE.Group();
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.46, 48, 1), motorMat);
+  motor.rotation.z = Math.PI / 2;
+  const inv = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.14, 0.3, 2, 0.03), motorMat);
+  inv.position.set(0, 0.17, -0.26 * F);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.25, 16), motorMat);
+  shaft.rotation.z = Math.PI / 2;
+  motorG.add(motor, inv, shaft);
+  motorG.position.copy(toW(rearA, wheelR, 0));
+  motorG.renderOrder = 6;
+  scene.add(motorG);
+
+  const pts = [toW(mid + len / 2 - 0.2, 0.3, 0), toW(mid, 0.31, 0), toW(mid - len / 2 + 0.1, 0.3, 0), toW(rearA + 0.28, 0.33, 0), toW(rearA + 0.08, wheelR, 0)];
+  flowMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.022, 10), flowMat);
+  flowMesh.renderOrder = 7;
+  scene.add(flowMesh);
+}
+
+let airGroup;
+function buildAir() {
+  airGroup = new THREE.Group(); scene.add(airGroup);
+  const shells = ghostMeshes.filter(m => [].concat(m.material).includes(paint) || /Glass|Spoiler|Windscreen/i.test(m.name));
+  const ray = new THREE.Raycaster();
+  const down = new THREE.Vector3(0, -1, 0);
+  [0, 0.42, -0.42].forEach((s, li) => {
+    const prof = [];
+    for (let a = 3.2; a >= -3.2; a -= 0.08) {
+      ray.set(toW(a, 3, s), down);
+      const hit = ray.intersectObjects(shells, false)[0];
+      prof.push({ a, y: hit ? hit.point.y : null });
+    }
+    const firstI = prof.findIndex(p => p.y !== null);
+    let lastI = -1; prof.forEach((p, i) => { if (p.y !== null) lastI = i; });
+    if (firstI < 0) return;
+    prof.forEach((p, i) => {
+      if (i < firstI) p.y = prof[firstI].y - (firstI - i) * 0.012;
+      else if (i > lastI) p.y = prof[lastI].y - (i - lastI) * 0.01;
+      else if (p.y === null) p.y = prof[i - 1].y;
+    });
+    const offs = li === 0 ? [0.035, 0.11, 0.22, 0.38, 0.6] : [0.06, 0.2];
+    offs.forEach(dy => {
+      const win = Math.round(2 + dy * 20);
+      const pts = prof.map((p, i) => {
+        let sum = 0, n = 0;
+        for (let k = -win; k <= win; k++) { sum += prof[clamp(i + k, 0, prof.length - 1)].y; n++; }
+        return toW(p.a, sum / n + dy, s);
+      });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.0035 + dy * 0.002, 6), airMat);
+      tube.renderOrder = 8;
+      airGroup.add(tube);
+    });
+  });
+}
+
+/* ---------------- camera choreography ---------------- */
+let CAM = [];
+function defineCam() {
+  const fA = frontA, rA = rearA;
+  CAM = [
+    [0.00, [4.3, 0.78, 5.3], [0.25, 0.56, 0], 30],
+    [0.045, [4.0, 0.74, 5.0], [0.25, 0.56, 0], 30],
+    [0.105, [0.0, 0.72, 11.2], [0, 0.66, 0], 26],
+    [0.22, [-0.4, 0.74, 11.0], [-0.1, 0.66, 0], 26],
+    [0.265, [-3.9, 4.8, 6.1], [0, 0.55, 0], 33],
+    [0.39, [-3.3, 5.1, 5.5], [0, 0.55, 0], 33],
+    [0.415, [3.1, 3.9, 6.5], [0, 0.6, 0], 33],
+    [0.505, [3.5, 3.7, 6.0], [0, 0.6, 0], 33],
+    [0.53, [0.4, 9.6, 2.6], [0, 0.1, -1.15], 34],
+    [0.62, [-0.2, 9.8, 2.1], [0, 0.1, -1.15], 34],
+    [0.645, [rA - 3.6, 2.1, 4.0], [rA + 0.3, 0.85, 0], 31],
+    [0.74, [rA - 3.2, 1.9, 3.7], [rA + 0.3, 0.85, 0], 31],
+    [0.77, [fA - 0.9, 0.62, 4.5], [fA + 0.7, 0.46, 0.6], 30],
+    [0.86, [fA - 0.6, 0.56, 4.3], [fA + 0.68, 0.46, 0.6], 30],
+    [0.885, [-8.6, 1.0, 0.0], [0, 0.78, 0], 23],
+    [0.97, [-8.0, 0.95, -0.25], [0, 0.78, 0], 23],
+    [1.0, [-5.4, 1.35, -4.9], [0, 0.6, 0], 28]
+  ];
+}
+function camAt(p, out) {
+  const set = (A, B, u) => {
+    for (let k = 0; k < 3; k++) { out.pos[k] = A[1][k] + (B[1][k] - A[1][k]) * u; out.tgt[k] = A[2][k] + (B[2][k] - A[2][k]) * u; }
+    out.fov = A[3] + (B[3] - A[3]) * u;
+    return out;
+  };
+  if (p <= CAM[0][0]) return set(CAM[0], CAM[0], 0);
+  for (let i = 1; i < CAM.length; i++) {
+    if (p <= CAM[i][0]) return set(CAM[i - 1], CAM[i], smooth((p - CAM[i - 1][0]) / (CAM[i][0] - CAM[i - 1][0])));
+  }
+  return set(CAM.at(-1), CAM.at(-1), 0);
+}
+
+/* ---------------- detail snapshots (real renders of the model) ---------------- */
+function makeShots() {
+  const shots = [
+    { id: 'shot0', w: 1600, h: 680, pos: [0.0, 0.85, 9.4], tgt: [0, 0.62, 0], fov: 22 },
+    { id: 'shot1', w: 900, h: 1040, pos: [-3.6, 1.75, 2.0], tgt: [-2.05, 1.0, 0.25], fov: 30 },
+    { id: 'shot2', w: 900, h: 1040, pos: [frontA + 0.25, 0.42, 1.95], tgt: [frontA, 0.36, 0.9], fov: 34 },
+    { id: 'shot3', w: 900, h: 1040, pos: [4.1, 0.95, 1.7], tgt: [1.9, 0.62, 0.35], fov: 30 },
+    { id: 'shot4', w: 900, h: 1040, pos: [0.85, 1.32, 0.55], tgt: [1.6, 0.85, -0.25], fov: 62 }
+  ];
+  scene.environmentIntensity = 1;
+  tailMat.emissiveIntensity = 2.2; headMat.emissiveIntensity = 2.5; lightU.uReveal.value = 1.4;
+  const c2 = document.createElement('canvas');
+  shots.forEach(s => {
+    renderer.setSize(s.w / DPR, s.h / DPR, false);
+    camera.aspect = s.w / s.h; camera.fov = s.fov;
+    camera.position.copy(toW(...s.pos)); camera.lookAt(toW(...s.tgt)); camera.updateProjectionMatrix();
+    updateMirror();
+    renderer.render(scene, camera);
+    c2.width = s.w; c2.height = s.h;
+    c2.getContext('2d').drawImage(renderer.domElement, 0, 0, s.w, s.h);
+    $('#' + s.id).src = c2.toDataURL('image/jpeg', 0.9);
+  });
+  renderer.setSize(innerWidth, innerHeight, false);
+  scene.environmentIntensity = 0;
+  tailMat.emissiveIntensity = 0; headMat.emissiveIntensity = 0; lightU.uReveal.value = 0;
+}
+
+/* ---------------- page plumbing ---------------- */
+const story = $('#story'), stmt = $('#statement');
+let geo = {};
+function measure() {
+  geo = { vh: innerHeight, vw: innerWidth, sTop: story.offsetTop, sLen: story.offsetHeight - innerHeight, mTop: stmt.offsetTop, mLen: stmt.offsetHeight - innerHeight };
+}
+measure();
+addEventListener('resize', resize);
+$$('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: geo.sTop + geo.sLen * +a.dataset.jump, behavior: 'smooth' }); }));
+
+const panels = $$('#story .panel').map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+function setPanel(el, o, dir) {
+  if (o <= 0.001) { if (el._v !== 0) { el.style.visibility = 'hidden'; el.style.opacity = 0; el._v = 0; } return; }
+  el._v = o; el.style.visibility = 'visible'; el.style.opacity = o;
+  const y = dir * (1 - o) * 36;
+  const side = el.classList.contains('side') && innerWidth >= 760;
+  el.style.transform = side ? `translate(0, calc(-50% + ${y}px))` : `translate(-50%, ${y}px)`;
+}
+const panelO = (p, a, b, f = 0.02) => ({ o: Math.min(ramp(p, a, a + f), 1 - ramp(p, b - f, b)), dir: p < (a + b) / 2 ? 1 : -1 });
+const nK = Object.fromEntries(['kwh', 'mi', 'pct', 'clock', 'hp', 'tq'].map(k => [k, $(`[data-k="${k}"]`)]));
+const chargeBar = $('#chargeBar'), heroTitle = $('#heroTitle'), heroFoot = $('#heroFoot'), vigSide = $('#vigSide');
+
+const st = $('#statementText');
+{
+  const red = st.querySelector('.r').textContent, main = st.childNodes[0].textContent;
+  st.innerHTML = main.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ') + ' ' + red.split(/\s+/).map(w => `<span class="r">${w}</span>`).join(' ');
+}
+const words = [...st.querySelectorAll('span')];
+
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+  io.unobserve(e.target);
+}), { threshold: 0.18 });
+$$('.rv').forEach(el => io.observe(el));
+function countUp(el) {
+  const to = +el.dataset.count, dec = +(el.dataset.dec || 0), pad = +(el.dataset.pad || 0), t0 = performance.now();
+  const step = now => { const t = clamp((now - t0) / 1600, 0, 1); let s = (to * outQuart(t)).toFixed(dec); if (pad) s = s.padStart(pad, '0'); el.textContent = s; if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- loop ---------------- */
+let sp = 0, mp = 0, last = 0, T0 = 0, xrayOn = false;
+const cam = { pos: [0, 0, 0], tgt: [0, 0, 0], fov: 30 };
+
+function setXray(bodyO, wheelO) {
+  const on = bodyO < 0.995 || wheelO < 0.995;
+  if (on !== xrayOn) {
+    xrayOn = on;
+    [...bodyMats, ...wheelMats].forEach(m => { m.transparent = on ? true : m.userData.t0; m.needsUpdate = true; });
+  }
+  if (!on) { [...bodyMats, ...wheelMats].forEach(m => { m.opacity = m.userData.o0; m.depthWrite = m.userData.dw0; }); return; }
+  bodyMats.forEach(m => { m.opacity = m.userData.o0 * bodyO; m.depthWrite = bodyO > 0.9 && m.userData.dw0; });
+  wheelMats.forEach(m => { m.opacity = m.userData.o0 * wheelO; m.depthWrite = wheelO > 0.9 && m.userData.dw0; });
+}
+
+function start() {
+  defineCam();
+  $('#loader').classList.add('done');
+  document.body.classList.remove('loading');
+  document.body.classList.add('ready');
+  T0 = performance.now(); last = T0;
+  window.__ioniq = { scene, camera, car, renderer, composer, reflector, resize, get sp() { return sp; } };
+  requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const k = window.__snap ? 1 : 1 - Math.exp(-dt * 6);
+  const y = scrollY;
+  sp += (clamp((y - geo.sTop) / geo.sLen, 0, 1) - sp) * k;
+  mp += (clamp((y - geo.mTop) / geo.mLen, 0, 1) - mp) * k;
+  const T = (now - T0) / 1000;
+  U.uT.value = T;
+
+  const lightN = Math.floor(ramp(mp, 0.12, 0.8) * (words.length + 0.999));
+  words.forEach((w, i) => { const on = i < lightN; if (w._on !== on) { w._on = on; w.classList.toggle('on', on); } });
+
+  if (y < geo.sTop + geo.sLen + geo.vh) {
+    const intro = smooth(clamp(T / 3.2, 0, 1));
+    const lights = smooth(clamp((T - 1.6) / 0.9, 0, 1));
+    scene.environmentIntensity = intro;
+
+    const bodyO = K(sp, [[0.1, 1], [0.135, 0.45], [0.215, 0.45], [0.25, 0.4], [0.275, 0.07], [0.735, 0.07], [0.765, 1]]);
+    const wheelO = K(sp, [[0.235, 1], [0.275, 0.25], [0.735, 0.25], [0.765, 1]]);
+    const ghostO = K(sp, [[0.1, 0], [0.13, 0.12], [0.22, 0.12], [0.27, 0.32], [0.735, 0.32], [0.765, 0]]);
+    const airO = K(sp, [[0.105, 0], [0.14, 1], [0.21, 1], [0.245, 0]]);
+    const batO = K(sp, [[0.245, 0], [0.285, 1], [0.625, 1], [0.66, 0.35], [0.735, 0.35], [0.765, 0]]);
+    const level = K(sp, [[0.255, 0], [0.34, 1], [0.505, 1], [0.525, 0.1], [0.545, 0.1], [0.61, 0.8], [0.64, 0.8], [0.69, 1]]);
+    const flowO = Math.max(K(sp, [[0.405, 0], [0.435, 1], [0.495, 1], [0.515, 0]]), K(sp, [[0.645, 0], [0.675, 1], [0.73, 1], [0.75, 0]]));
+    const motorO = Math.max(K(sp, [[0.41, 0], [0.44, 0.5], [0.495, 0.5], [0.515, 0]]), K(sp, [[0.63, 0], [0.665, 1], [0.735, 1], [0.765, 0]]));
+    const xr = K(sp, [[0.235, 0], [0.27, 1], [0.735, 1], [0.765, 0]]);
+
+    setXray(bodyO, wheelO);
+    ghostMat.uniforms.uO.value = ghostO;
+    if (ghostVis !== ghostO > 0.001) { ghostVis = ghostO > 0.001; ghostKids.forEach(g => g.visible = ghostVis); }
+    airMat.uniforms.uO.value = airO; airGroup.visible = airO > 0.001;
+    batteryMat.uniforms.uO.value = batO; batteryMat.uniforms.uLevel.value = level; battery.visible = batO > 0.001;
+    flowMat.uniforms.uO.value = flowO; flowMesh.visible = flowO > 0.001;
+    motorMat.uniforms.uO.value = motorO; motorG.visible = motorO > 0.001;
+    motorG.children[0].rotation.x = T * 6;
+    bloom.strength = 0.5 + batO * 0.1;
+
+    const tailBoost = K(sp, [[0.86, 0], [0.885, 0], [0.9, 1]]);
+    lightU.uReveal.value = sp < 0.875 ? 1.4 * lights : K(sp, [[0.885, 0], [0.945, 1.25]]);
+    lightU.uWave.value = ramp(sp, 0.945, 0.97);
+    tailMat.emissiveIntensity = (1.6 + tailBoost * 2.4) * lights * (1 - xr * 0.85);
+    headMat.emissiveIntensity = 2.6 * lights * (1 - xr * 0.9);
+
+    const wheelAngle = F * (ramp(sp, 0.745, 0.865) * 14 - (1 - intro) * 6);
+    wheels.forEach(w => { w.rotation.x = wheelAngle; });
+
+    camAt(sp, cam);
+    const dolly = 1 + (1 - intro) * 0.45;
+    const tg = toW(...cam.tgt), ps = toW(...cam.pos);
+    ps.sub(tg).multiplyScalar(dolly).add(tg);
+    ps.x += Math.sin(T * 0.25) * 0.06; ps.y += Math.sin(T * 0.21) * 0.03;
+    let fov = cam.fov;
+    const asp = innerWidth / innerHeight;
+    if (asp < 1.3) fov = Math.min(70, fov * (1.3 / asp) * 0.82);
+    camera.fov = fov; camera.aspect = asp; camera.updateProjectionMatrix();
+    camera.position.copy(ps); camera.lookAt(tg);
+
+    const heroIn = smooth(clamp((T - 0.8) / 1.6, 0, 1)), heroOut = ramp(sp, 0, 0.05);
+    heroTitle.style.opacity = (heroIn * (1 - heroOut)).toFixed(3);
+    heroTitle.style.transform = `translate(-50%, ${((1 - heroIn) * 30 - heroOut * 50).toFixed(1)}px) scale(${(1 + heroOut * 0.08).toFixed(4)})`;
+    const footIn = smooth(clamp((T - 2.2) / 1.2, 0, 1));
+    heroFoot.style.opacity = (footIn * (1 - ramp(sp, 0, 0.03))).toFixed(3);
+    heroFoot.style.transform = `translate(-50%, ${((1 - footIn) * 20).toFixed(1)}px)`;
+    vigSide.style.opacity = K(sp, [[0.75, 0], [0.775, 1], [0.86, 1], [0.88, 0]]).toFixed(3);
+    for (const p of panels) { const r = panelO(sp, p.a, p.b); setPanel(p.el, r.o, r.dir); }
+
+    nK.kwh.textContent = K(sp, [[0.255, 0], [0.32, 77.4]]).toFixed(1);
+    nK.mi.textContent = Math.round(K(sp, [[0.405, 0], [0.465, 305]]));
+    const pct = clamp(Math.round(level * 100), 10, 80);
+    nK.pct.textContent = pct;
+    const mins = clamp((level - 0.1) / 0.7, 0, 1) * 18;
+    nK.clock.textContent = `${String(Math.floor(mins)).padStart(2, '0')}:${String(Math.floor((mins % 1) * 60)).padStart(2, '0')}`;
+    chargeBar.style.width = pct + '%';
+    nK.hp.textContent = Math.round(K(sp, [[0.635, 0], [0.685, 225]]));
+    nK.tq.textContent = Math.round(K(sp, [[0.635, 0], [0.685, 258]]));
+
+    updateMirror();
+    composer.render();
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
