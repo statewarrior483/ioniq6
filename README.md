@@ -4,6 +4,10 @@ A cinematic, scroll-driven showcase of the 2023 Hyundai IONIQ 6 SEL (Long Range 
 
 **Live site:** https://statewarrior483.github.io/ioniq6/
 
+## Why
+
+Just for fun. I own one, and Hyundai's own website doesn't do the car justice, so I made the page I wanted to see.
+
 ## What it does
 
 You scroll, the camera moves. Each chapter frames the car differently and reveals a spec:
